@@ -1,0 +1,2685 @@
+openapi: 3.0.3
+info:
+  title: Tsehay Insurance Portal API
+  description: |
+    Comprehensive REST API for the Tsehay Insurance Portal, providing complete insurance management capabilities including policy administration, claims processing, user management, and regulatory compliance.
+  version: 1.0.0
+  contact:
+    name: Tsehay Insurance API Support
+    email: api@tsehay-insurance.com
+    url: https://docs.tsehay-insurance.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.tsehay-insurance.com/v1
+    description: Production server
+  - url: https://staging-api.tsehay-insurance.com/v1
+    description: Staging server
+  - url: http://localhost:5000/api/v1
+    description: Local development server
+
+security:
+  - bearerAuth: []
+  - apiKeyAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for authentication
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for service-to-service authentication
+
+  schemas:
+    User:
+      type: object
+      required:
+        - fullName
+        - email
+        - role
+      properties:
+        id:
+          type: string
+          description: Unique user identifier
+          example: "64f1a2b3c4d5e6f7g8h9i0j1"
+        fullName:
+          type: string
+          description: User's full name
+          example: "John Doe"
+          minLength: 2
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          description: User's email address
+          example: "john.doe@example.com"
+        phone:
+          type: string
+          description: User's phone number
+          example: "+251911234567"
+          pattern: '^\+251[0-9]{9}$'
+        role:
+          type: string
+          enum: [customer, agent, underwriter, claim_officer, admin]
+          description: User's role in the system
+          example: "customer"
+        isActive:
+          type: boolean
+          description: Whether the user account is active
+          default: true
+        profilePicture:
+          type: string
+          description: URL to user's profile picture
+          example: "https://cdn.tsehay-insurance.com/profiles/john-doe.jpg"
+        address:
+          $ref: '#/components/schemas/Address'
+        preferences:
+          $ref: '#/components/schemas/UserPreferences'
+        securitySettings:
+          $ref: '#/components/schemas/SecuritySettings'
+        createdAt:
+          type: string
+          format: date-time
+          description: Account creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last account update timestamp
+
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+          example: "123 Main Street"
+        city:
+          type: string
+          example: "Addis Ababa"
+        region:
+          type: string
+          example: "Addis Ababa"
+        postalCode:
+          type: string
+          example: "1000"
+        country:
+          type: string
+          default: "Ethiopia"
+          example: "Ethiopia"
+
+    UserPreferences:
+      type: object
+      properties:
+        language:
+          type: string
+          default: "en"
+          enum: [en, am]
+          example: "en"
+        timezone:
+          type: string
+          default: "Africa/Addis_Ababa"
+          example: "Africa/Addis_Ababa"
+        currency:
+          type: string
+          default: "ETB"
+          example: "ETB"
+        notifications:
+          type: object
+          properties:
+            email:
+              type: boolean
+              default: true
+            sms:
+              type: boolean
+              default: false
+            push:
+              type: boolean
+              default: true
+
+    SecuritySettings:
+      type: object
+      properties:
+        twoFactorEnabled:
+          type: boolean
+          default: false
+        twoFactorMethod:
+          type: string
+          enum: [sms, app]
+          example: "app"
+        loginNotifications:
+          type: boolean
+          default: true
+        passwordLastChanged:
+          type: string
+          format: date-time
+        failedLoginAttempts:
+          type: integer
+          minimum: 0
+          default: 0
+        accountLocked:
+          type: boolean
+          default: false
+
+    Policy:
+      type: object
+      required:
+        - policyNumber
+        - lineOfBusiness
+        - customerId
+        - sumInsured
+        - premium
+      properties:
+        id:
+          type: string
+          description: Unique policy identifier
+        policyNumber:
+          type: string
+          description: Human-readable policy number
+          pattern: '^POL-\d{8}-\d{4}$'
+          example: "POL-20240115-0001"
+        lineOfBusiness:
+          type: string
+          enum: [motor, property, life, marine, engineering, bonds, aviation, agriculture]
+          description: Type of insurance coverage
+          example: "motor"
+        productName:
+          type: string
+          description: Specific product name
+          example: "Comprehensive Motor Insurance"
+        customerId:
+          type: string
+          description: Reference to customer
+        agentId:
+          type: string
+          description: Reference to insurance agent
+        underwriterId:
+          type: string
+          description: Reference to underwriter
+        status:
+          type: string
+          enum: [draft, quoted, active, expired, cancelled, suspended, renewal_pending]
+          default: draft
+          example: "active"
+        dates:
+          type: object
+          properties:
+            startDate:
+              type: string
+              format: date
+              description: Policy start date
+              example: "2024-01-15"
+            endDate:
+              type: string
+              format: date
+              description: Policy end date
+              example: "2025-01-15"
+            renewalDate:
+              type: string
+              format: date
+              description: Next renewal date
+            cancellationDate:
+              type: string
+              format: date-time
+              description: Cancellation timestamp
+        premium:
+          $ref: '#/components/schemas/PremiumBreakdown'
+        sumInsured:
+          type: number
+          minimum: 0
+          description: Total sum insured amount
+          example: 1500000
+        riskDetails:
+          oneOf:
+            - $ref: '#/components/schemas/MotorRiskDetails'
+            - $ref: '#/components/schemas/PropertyRiskDetails'
+            - $ref: '#/components/schemas/LifeRiskDetails'
+        coverages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coverage'
+        endorsements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Endorsement'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        notes:
+          type: string
+          description: Internal notes
+          maxLength: 1000
+
+    PremiumBreakdown:
+      type: object
+      properties:
+        basePremium:
+          type: number
+          minimum: 0
+          description: Base premium amount
+        loading:
+          type: number
+          minimum: 0
+          description: Risk loading amount
+        discount:
+          type: number
+          minimum: 0
+          description: Applied discount
+        tax:
+          type: number
+          minimum: 0
+          description: Tax amount
+        totalPayable:
+          type: number
+          minimum: 0
+          description: Total premium payable
+
+    MotorRiskDetails:
+      type: object
+      properties:
+        vehicleMake:
+          type: string
+          example: "Toyota"
+        vehicleModel:
+          type: string
+          example: "Corolla"
+        vehicleYear:
+          type: integer
+          minimum: 1900
+          maximum: 2030
+          example: 2020
+        vehicleValue:
+          type: number
+          minimum: 0
+          example: 1500000
+        engineCapacity:
+          type: number
+          minimum: 0
+          example: 1800
+        seatingCapacity:
+          type: integer
+          minimum: 1
+          example: 5
+        bodyType:
+          type: string
+          enum: [sedan, suv, hatchback, pickup, truck, motorcycle]
+          example: "sedan"
+        usage:
+          type: string
+          enum: [private, commercial, taxi, rental]
+          example: "private"
+        registrationNumber:
+          type: string
+          example: "AA-1234-AB"
+        chassisNumber:
+          type: string
+          example: "JT123456789012345"
+
+    PropertyRiskDetails:
+      type: object
+      properties:
+        propertyType:
+          type: string
+          enum: [residential, commercial, industrial, agricultural]
+          example: "residential"
+        constructionType:
+          type: string
+          enum: [concrete, wood, brick, mixed]
+          example: "concrete"
+        yearBuilt:
+          type: integer
+          minimum: 1800
+          example: 2015
+        numberOfFloors:
+          type: integer
+          minimum: 1
+          example: 2
+        totalArea:
+          type: number
+          minimum: 0
+          description: Area in square meters
+          example: 250
+        location:
+          type: string
+          description: Property address/location
+          example: "Addis Ababa, Bole District"
+        securityFeatures:
+          type: array
+          items:
+            type: string
+            enum: [cctv, alarm_system, security_guard, safe, reinforced_doors]
+          example: ["cctv", "alarm_system"]
+
+    LifeRiskDetails:
+      type: object
+      properties:
+        dateOfBirth:
+          type: string
+          format: date
+          example: "1990-01-15"
+        gender:
+          type: string
+          enum: [male, female]
+          example: "male"
+        occupation:
+          type: string
+          description: Insured person's occupation
+          example: "Software Engineer"
+        annualIncome:
+          type: number
+          minimum: 0
+          example: 120000
+        smokingStatus:
+          type: string
+          enum: [never, former, current]
+          example: "never"
+        medicalHistory:
+          type: array
+          items:
+            type: string
+            description: Medical conditions
+          example: ["None declared"]
+
+    Coverage:
+      type: object
+      required:
+        - type
+        - limit
+      properties:
+        type:
+          type: string
+          description: Type of coverage
+          example: "Third Party Liability"
+        limit:
+          type: number
+          minimum: 0
+          description: Coverage limit
+          example: 500000
+        deductible:
+          type: number
+          minimum: 0
+          description: Deductible amount
+          example: 5000
+        premium:
+          type: number
+          minimum: 0
+          description: Coverage premium
+          example: 15000
+
+    Endorsement:
+      type: object
+      required:
+        - type
+        - effectiveDate
+      properties:
+        type:
+          type: string
+          description: Type of endorsement
+          example: "Increased Sum Insured"
+        effectiveDate:
+          type: string
+          format: date
+          description: When endorsement takes effect
+          example: "2024-02-01"
+        premiumAdjustment:
+          type: number
+          description: Premium adjustment amount
+          example: 2500
+        description:
+          type: string
+          description: Endorsement details
+          example: "Increased sum insured from 1,000,000 to 1,500,000 ETB"
+
+    Document:
+      type: object
+      required:
+        - type
+        - filename
+        - url
+      properties:
+        type:
+          type: string
+          enum: [policy_document, claim_document, id_document, proof_of_address, medical_report]
+          example: "policy_document"
+        filename:
+          type: string
+          example: "policy_POL-20240115-0001.pdf"
+        url:
+          type: string
+          format: uri
+          example: "https://cdn.tsehay-insurance.com/documents/policy_POL-20240115-0001.pdf"
+        uploadedAt:
+          type: string
+          format: date-time
+        uploadedBy:
+          type: string
+          description: User who uploaded the document
+
+    Claim:
+      type: object
+      required:
+        - claimNumber
+        - policyId
+        - customerId
+        - incidentDate
+        - incidentDescription
+      properties:
+        id:
+          type: string
+          description: Unique claim identifier
+        claimNumber:
+          type: string
+          description: Human-readable claim number
+          pattern: '^CLM-\d{8}-\d{4}$'
+          example: "CLM-20240115-0001"
+        policyId:
+          type: string
+          description: Reference to related policy
+        customerId:
+          type: string
+          description: Reference to customer
+        assignedOfficerId:
+          type: string
+          description: Reference to claims officer
+        status:
+          type: string
+          enum: [submitted, under_review, approved, rejected, paid, closed]
+          default: submitted
+          example: "under_review"
+        incidentDate:
+          type: string
+          format: date
+          description: Date when incident occurred
+          example: "2024-01-10"
+        incidentTime:
+          type: string
+          format: time
+          description: Time when incident occurred
+          example: "14:30:00"
+        incidentLocation:
+          type: string
+          description: Location where incident occurred
+          example: "Addis Ababa, Bole Road KM 5"
+        incidentDescription:
+          type: string
+          description: Detailed description of the incident
+          maxLength: 2000
+        typeOfLoss:
+          type: string
+          enum: [vehicle_damage, theft, fire, flood, accident, liability, property_damage, medical]
+          example: "vehicle_damage"
+        estimatedLoss:
+          type: number
+          minimum: 0
+          description: Customer's estimate of loss
+          example: 150000
+        approvedAmount:
+          type: number
+          minimum: 0
+          description: Approved settlement amount
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        thirdPartyInfo:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Jane Smith"
+            contact:
+              type: string
+              example: "+251922345678"
+            vehicleInfo:
+              type: string
+              example: "Honda Civic, License: AB-1234-CD"
+            insuranceInfo:
+              type: string
+              example: "ABC Insurance, Policy: POL-20240001-0001"
+        officerNotes:
+          type: string
+          description: Claims officer's internal notes
+          maxLength: 1000
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClaimTimelineEntry'
+        fraudIndicators:
+          type: array
+          items:
+            type: string
+            description: Detected fraud indicators
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ClaimTimelineEntry:
+      type: object
+      required:
+        - action
+        - timestamp
+      properties:
+        action:
+          type: string
+          description: Action taken in the claims process
+          example: "Claim submitted for review"
+        timestamp:
+          type: string
+          format: date-time
+          description: When the action occurred
+        performedBy:
+          type: string
+          description: User who performed the action
+        notes:
+          type: string
+          description: Additional notes about the action
+
+    Payment:
+      type: object
+      required:
+        - transactionId
+        - amount
+        - currency
+        - paymentMethod
+      properties:
+        id:
+          type: string
+          description: Unique payment identifier
+        transactionId:
+          type: string
+          description: Payment processor transaction ID
+          example: "TXN-20240115-001234"
+        policyId:
+          type: string
+          description: Related policy (if applicable)
+        userId:
+          type: string
+          description: User making the payment
+        amount:
+          type: number
+          minimum: 0.01
+          description: Payment amount
+          example: 25000.00
+        currency:
+          type: string
+          default: "ETB"
+          enum: [ETB, USD, EUR]
+          example: "ETB"
+        paymentMethod:
+          type: string
+          enum: [credit_card, debit_card, bank_transfer, mobile_money, cash]
+          example: "credit_card"
+        status:
+          type: string
+          enum: [pending, processing, completed, failed, cancelled, refunded]
+          default: pending
+          example: "completed"
+        paymentDate:
+          type: string
+          format: date-time
+          description: When payment was processed
+        description:
+          type: string
+          description: Payment description
+          example: "Annual premium payment for Policy POL-20240115-0001"
+        receiptUrl:
+          type: string
+          format: uri
+          description: URL to payment receipt
+        metadata:
+          type: object
+          description: Additional payment metadata
+          properties:
+            cardLastFour:
+              type: string
+              example: "1234"
+            bankReference:
+              type: string
+              example: "REF123456789"
+            mobileProvider:
+              type: string
+              example: "Ethio Telecom"
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          description: Error message
+          example: "Invalid input data"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: "email"
+              message:
+                type: string
+                example: "Email is required"
+        code:
+          type: string
+          description: Error code for programmatic handling
+          example: "VALIDATION_ERROR"
+        timestamp:
+          type: string
+          format: date-time
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 10
+        total:
+          type: integer
+          minimum: 0
+          example: 150
+        pages:
+          type: integer
+          minimum: 0
+          example: 15
+
+  parameters:
+    pageParam:
+      name: page
+      in: query
+      description: Page number for pagination
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    limitParam:
+      name: limit
+      in: query
+      description: Number of items per page
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+    sortParam:
+      name: sort
+      in: query
+      description: Sort field and direction (e.g., "createdAt:desc")
+      required: false
+      schema:
+        type: string
+    searchParam:
+      name: search
+      in: query
+      description: Search query string
+      required: false
+      schema:
+        type: string
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            message: "Authentication required"
+            code: "AUTH_REQUIRED"
+
+    ForbiddenError:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            message: "Insufficient permissions"
+            code: "FORBIDDEN"
+
+    ValidationError:
+      description: Invalid input data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            message: "Validation failed"
+            errors:
+              - field: "email"
+                message: "Email format is invalid"
+            code: "VALIDATION_ERROR"
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            message: "Resource not found"
+            code: "NOT_FOUND"
+
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            message: "Internal server error"
+            code: "INTERNAL_ERROR"
+
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      description: Authenticate user with email and password
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "john.doe@example.com"
+                password:
+                  type: string
+                  minLength: 8
+                  example: "SecurePass123!"
+                rememberMe:
+                  type: boolean
+                  default: false
+                  example: true
+      responses:
+        200:
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  token:
+                    type: string
+                    description: JWT access token
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  refreshToken:
+                    type: string
+                    description: JWT refresh token
+                    example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user:
+                    $ref: '#/components/schemas/User'
+                  expiresIn:
+                    type: integer
+                    description: Token expiration time in seconds
+                    example: 86400
+        401:
+          $ref: '#/components/responses/UnauthorizedError'
+        422:
+          $ref: '#/components/responses/ValidationError'
+        429:
+          description: Too many login attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: "Too many failed login attempts. Account temporarily locked."
+                code: "RATE_LIMIT_EXCEEDED"
+
+  /auth/register:
+    post:
+      summary: User registration
+      description: Register a new user account
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fullName
+                - email
+                - password
+                - phone
+                - role
+              properties:
+                fullName:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                  example: "John Doe"
+                email:
+                  type: string
+                  format: email
+                  example: "john.doe@example.com"
+                password:
+                  type: string
+                  minLength: 8
+                  pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]'
+                  example: "SecurePass123!"
+                phone:
+                  type: string
+                  pattern: '^\+251[0-9]{9}$'
+                  example: "+251911234567"
+                role:
+                  type: string
+                  enum: [customer, agent]
+                  default: customer
+                  example: "customer"
+                address:
+                  $ref: '#/components/schemas/Address'
+      responses:
+        201:
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Account created successfully. Please check your email for verification."
+                  user:
+                    $ref: '#/components/schemas/User'
+        422:
+          $ref: '#/components/responses/ValidationError'
+        409:
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: "User with this email already exists"
+                code: "USER_EXISTS"
+
+  /auth/logout:
+    post:
+      summary: User logout
+      description: Invalidate user session and tokens
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Logged out successfully"
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      description: Generate new access token using refresh token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: JWT refresh token
+                  example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        200:
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  token:
+                    type: string
+                    description: New JWT access token
+                  expiresIn:
+                    type: integer
+                    example: 86400
+
+  /auth/forgot-password:
+    post:
+      summary: Request password reset
+      description: Send password reset email to user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "john.doe@example.com"
+      responses:
+        200:
+          description: Password reset email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Password reset email sent successfully"
+
+  /auth/reset-password:
+    post:
+      summary: Reset password
+      description: Reset user password using reset token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+                - password
+              properties:
+                token:
+                  type: string
+                  description: Password reset token
+                  example: "reset-token-here"
+                password:
+                  type: string
+                  minLength: 8
+                  example: "NewSecurePass123!"
+      responses:
+        200:
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Password reset successfully"
+
+  /auth/verify-email:
+    post:
+      summary: Verify email address
+      description: Verify user email using verification token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  description: Email verification token
+                  example: "verification-token-here"
+      responses:
+        200:
+          description: Email verified successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Email verified successfully"
+
+  /auth/2fa/setup:
+    post:
+      summary: Setup two-factor authentication
+      description: Generate 2FA setup information
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: 2FA setup information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  qrCode:
+                    type: string
+                    description: Base64 encoded QR code image
+                  secret:
+                    type: string
+                    description: TOTP secret (for manual entry)
+                    example: "JBSWY3DPEHPK3PXP"
+                  backupCodes:
+                    type: array
+                    items:
+                      type: string
+                    description: Backup recovery codes
+                    example: ["12345678", "87654321", "11223344", "44332211"]
+
+  /auth/2fa/verify:
+    post:
+      summary: Verify 2FA token
+      description: Verify two-factor authentication token
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  pattern: '^\d{6}$'
+                  example: "123456"
+      responses:
+        200:
+          description: 2FA verification successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Two-factor authentication enabled"
+
+  /policies:
+    get:
+      summary: List user policies
+      description: Get paginated list of user's insurance policies
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/pageParam'
+        - $ref: '#/components/parameters/limitParam'
+        - name: status
+          in: query
+          description: Filter by policy status
+          required: false
+          schema:
+            type: string
+            enum: [draft, quoted, active, expired, cancelled, suspended, renewal_pending]
+        - name: type
+          in: query
+          description: Filter by line of business
+          required: false
+          schema:
+            type: string
+            enum: [motor, property, life, marine, engineering, bonds, aviation, agriculture]
+        - $ref: '#/components/parameters/sortParam'
+        - $ref: '#/components/parameters/searchParam'
+      responses:
+        200:
+          description: Policies retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Policy'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+    post:
+      summary: Create new policy
+      description: Create a new insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - lineOfBusiness
+                - sumInsured
+                - duration
+              properties:
+                lineOfBusiness:
+                  type: string
+                  enum: [motor, property, life, marine, engineering, bonds, aviation, agriculture]
+                  example: "motor"
+                sumInsured:
+                  type: number
+                  minimum: 0
+                  example: 1500000
+                coverageType:
+                  type: string
+                  enum: [basic, comprehensive, third_party]
+                  example: "comprehensive"
+                duration:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                  example: 12
+                startDate:
+                  type: string
+                  format: date
+                  example: "2024-01-15"
+                riskDetails:
+                  oneOf:
+                    - $ref: '#/components/schemas/MotorRiskDetails'
+                    - $ref: '#/components/schemas/PropertyRiskDetails'
+                    - $ref: '#/components/schemas/LifeRiskDetails'
+                customerId:
+                  type: string
+                  description: Customer ID (required for agents/admins)
+      responses:
+        201:
+          description: Policy created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+                  message:
+                    type: string
+                    example: "Policy created successfully"
+
+  /policies/{id}:
+    get:
+      summary: Get policy details
+      description: Retrieve detailed information about a specific policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      responses:
+        200:
+          description: Policy details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+        404:
+          $ref: '#/components/responses/NotFoundError'
+
+    put:
+      summary: Update policy
+      description: Update an existing insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [draft, quoted, active, expired, cancelled, suspended, renewal_pending]
+                sumInsured:
+                  type: number
+                  minimum: 0
+                coverageType:
+                  type: string
+                  enum: [basic, comprehensive, third_party]
+                notes:
+                  type: string
+                  maxLength: 1000
+      responses:
+        200:
+          description: Policy updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+                  message:
+                    type: string
+                    example: "Policy updated successfully"
+
+    delete:
+      summary: Delete policy
+      description: Delete an insurance policy (admin only)
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      responses:
+        200:
+          description: Policy deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Policy deleted successfully"
+
+  /policies/{id}/activate:
+    post:
+      summary: Activate policy
+      description: Activate a quoted insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      responses:
+        200:
+          description: Policy activated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+                  message:
+                    type: string
+                    example: "Policy activated successfully"
+
+  /policies/{id}/renew:
+    post:
+      summary: Renew policy
+      description: Renew an expiring insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                duration:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                  default: 12
+                  example: 12
+                startDate:
+                  type: string
+                  format: date
+                  description: New policy start date
+      responses:
+        200:
+          description: Policy renewed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+                  message:
+                    type: string
+                    example: "Policy renewed successfully"
+
+  /policies/{id}/cancel:
+    post:
+      summary: Cancel policy
+      description: Cancel an active insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Policy ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  enum: [customer_request, non_payment, fraud, other]
+                  example: "customer_request"
+                notes:
+                  type: string
+                  maxLength: 500
+                  example: "Customer requested cancellation due to moving abroad"
+                effectiveDate:
+                  type: string
+                  format: date
+                  description: Cancellation effective date
+      responses:
+        200:
+          description: Policy cancelled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Policy'
+                  refundAmount:
+                    type: number
+                    description: Refund amount if applicable
+                  message:
+                    type: string
+                    example: "Policy cancelled successfully"
+
+  /policies/quote:
+    post:
+      summary: Get policy quote
+      description: Calculate premium for potential insurance policy
+      tags:
+        - Policies
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - lineOfBusiness
+                - sumInsured
+                - coverageType
+              properties:
+                lineOfBusiness:
+                  type: string
+                  enum: [motor, property, life, marine, engineering, bonds, aviation, agriculture]
+                  example: "motor"
+                sumInsured:
+                  type: number
+                  minimum: 0
+                  example: 1500000
+                coverageType:
+                  type: string
+                  enum: [basic, comprehensive, third_party]
+                  example: "comprehensive"
+                duration:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                  default: 12
+                  example: 12
+                riskDetails:
+                  oneOf:
+                    - $ref: '#/components/schemas/MotorRiskDetails'
+                    - $ref: '#/components/schemas/PropertyRiskDetails'
+                    - $ref: '#/components/schemas/LifeRiskDetails'
+      responses:
+        200:
+          description: Quote calculated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  quote:
+                    type: object
+                    properties:
+                      premiumBreakdown:
+                        $ref: '#/components/schemas/PremiumBreakdown'
+                      riskScore:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.25
+                      riskLevel:
+                        type: string
+                        enum: [low, medium, high]
+                        example: "low"
+                      validUntil:
+                        type: string
+                        format: date-time
+                        description: Quote validity expiration
+                      coverageDetails:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Coverage'
+                  message:
+                    type: string
+                    example: "Quote calculated successfully"
+
+  /claims:
+    get:
+      summary: List user claims
+      description: Get paginated list of user's insurance claims
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/pageParam'
+        - $ref: '#/components/parameters/limitParam'
+        - name: status
+          in: query
+          description: Filter by claim status
+          required: false
+          schema:
+            type: string
+            enum: [submitted, under_review, approved, rejected, paid, closed]
+        - name: type
+          in: query
+          description: Filter by type of loss
+          required: false
+          schema:
+            type: string
+            enum: [vehicle_damage, theft, fire, flood, accident, liability, property_damage, medical]
+        - $ref: '#/components/parameters/sortParam'
+        - $ref: '#/components/parameters/searchParam'
+      responses:
+        200:
+          description: Claims retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Claim'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+    post:
+      summary: Submit new claim
+      description: Create a new insurance claim
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - policyId
+                - incidentDate
+                - incidentDescription
+                - typeOfLoss
+                - estimatedLoss
+              properties:
+                policyId:
+                  type: string
+                  description: Related policy ID
+                  example: "64f1a2b3c4d5e6f7g8h9i0j1"
+                incidentDate:
+                  type: string
+                  format: date
+                  example: "2024-01-10"
+                incidentTime:
+                  type: string
+                  format: time
+                  example: "14:30:00"
+                incidentLocation:
+                  type: string
+                  example: "Addis Ababa, Bole Road KM 5"
+                incidentDescription:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+                  example: "Rear-end collision while stopped at traffic light. Other vehicle failed to brake in time."
+                typeOfLoss:
+                  type: string
+                  enum: [vehicle_damage, theft, fire, flood, accident, liability, property_damage, medical]
+                  example: "vehicle_damage"
+                estimatedLoss:
+                  type: number
+                  minimum: 0
+                  example: 150000
+                thirdPartyInfo:
+                  $ref: '#/components/schemas/Claim/properties/thirdPartyInfo'
+                documents:
+                  type: array
+                  items:
+                    type: string
+                  description: Array of uploaded document filenames
+                  example: ["police_report.pdf", "damage_photos.zip"]
+      responses:
+        201:
+          description: Claim submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Claim'
+                  message:
+                    type: string
+                    example: "Claim submitted successfully. Reference number: CLM-20240115-0001"
+
+  /claims/{id}:
+    get:
+      summary: Get claim details
+      description: Retrieve detailed information about a specific claim
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Claim ID
+          schema:
+            type: string
+      responses:
+        200:
+          description: Claim details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Claim'
+
+    put:
+      summary: Update claim
+      description: Update claim information (officer/admin only)
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Claim ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [submitted, under_review, approved, rejected, paid, closed]
+                approvedAmount:
+                  type: number
+                  minimum: 0
+                officerNotes:
+                  type: string
+                  maxLength: 1000
+                documents:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        200:
+          description: Claim updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Claim'
+
+  /claims/{id}/approve:
+    post:
+      summary: Approve claim
+      description: Approve a claim with settlement amount
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Claim ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - approvedAmount
+              properties:
+                approvedAmount:
+                  type: number
+                  minimum: 0
+                  example: 125000
+                officerNotes:
+                  type: string
+                  maxLength: 1000
+                  example: "Approved based on verified documentation and assessment"
+      responses:
+        200:
+          description: Claim approved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Claim'
+
+  /claims/{id}/reject:
+    post:
+      summary: Reject claim
+      description: Reject a claim with reason
+      tags:
+        - Claims
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Claim ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  enum: [insufficient_documentation, invalid_claim, fraud_suspicion, policy_exclusion, other]
+                  example: "insufficient_documentation"
+                officerNotes:
+                  type: string
+                  maxLength: 1000
+                  example: "Missing police report and supporting documentation"
+      responses:
+        200:
+          description: Claim rejected successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Claim'
+
+  /payments:
+    get:
+      summary: List user payments
+      description: Get paginated list of user's payment transactions
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/pageParam'
+        - $ref: '#/components/parameters/limitParam'
+        - name: status
+          in: query
+          description: Filter by payment status
+          required: false
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed, cancelled, refunded]
+        - name: method
+          in: query
+          description: Filter by payment method
+          required: false
+          schema:
+            type: string
+            enum: [credit_card, debit_card, bank_transfer, mobile_money, cash]
+        - $ref: '#/components/parameters/sortParam'
+        - $ref: '#/components/parameters/searchParam'
+      responses:
+        200:
+          description: Payments retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+    post:
+      summary: Process payment
+      description: Process a payment transaction
+      tags:
+        - Payments
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+                - paymentMethod
+                - description
+              properties:
+                amount:
+                  type: number
+                  minimum: 0.01
+                  example: 25000.00
+                currency:
+                  type: string
+                  default: "ETB"
+                  enum: [ETB, USD, EUR]
+                  example: "ETB"
+                paymentMethod:
+                  type: string
+                  enum: [credit_card, debit_card, bank_transfer, mobile_money, cash]
+                  example: "credit_card"
+                description:
+                  type: string
+                  example: "Annual premium payment for Policy POL-20240115-0001"
+                policyId:
+                  type: string
+                  description: Related policy ID
+                cardDetails:
+                  type: object
+                  properties:
+                    number:
+                      type: string
+                      pattern: '^\d{13,19}$'
+                      example: "4111111111111111"
+                    expiryMonth:
+                      type: integer
+                      minimum: 1
+                      maximum: 12
+                      example: 12
+                    expiryYear:
+                      type: integer
+                      minimum: 2024
+                      example: 2026
+                    cvv:
+                      type: string
+                      pattern: '^\d{3,4}$'
+                      example: "123"
+                    holderName:
+                      type: string
+                      example: "John Doe"
+      responses:
+        200:
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Payment'
+                  message:
+                    type: string
+                    example: "Payment processed successfully"
+
+  /admin/dashboard:
+    get:
+      summary: Get admin dashboard metrics
+      description: Retrieve comprehensive admin dashboard data
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Dashboard data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    properties:
+                      metrics:
+                        type: object
+                        properties:
+                          totalUsers:
+                            type: integer
+                            example: 12543
+                          totalPolicies:
+                            type: integer
+                            example: 8921
+                          totalClaims:
+                            type: integer
+                            example: 2347
+                          totalRevenue:
+                            type: number
+                            example: 45678900
+                          monthlyGrowth:
+                            type: object
+                            properties:
+                              users:
+                                type: number
+                                example: 12.5
+                              policies:
+                                type: number
+                                example: 8.3
+                              claims:
+                                type: number
+                                example: -2.1
+                              revenue:
+                                type: number
+                                example: 15.7
+                      charts:
+                        type: object
+                        description: Chart data for dashboard visualization
+                      alerts:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            title:
+                              type: string
+                            message:
+                              type: string
+                            priority:
+                              type: string
+                              enum: [low, medium, high, critical]
+                      recentActivity:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            type:
+                              type: string
+                            description:
+                              type: string
+                            timestamp:
+                              type: string
+                              format: date-time
+                      systemHealth:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            enum: [healthy, warning, critical]
+                          uptime:
+                            type: string
+                            example: "15 days, 8 hours"
+                          responseTime:
+                            type: number
+                            example: 245
+
+  /admin/users:
+    get:
+      summary: List all users (admin)
+      description: Get paginated list of all users in the system
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/pageParam'
+        - $ref: '#/components/parameters/limitParam'
+        - name: role
+          in: query
+          description: Filter by user role
+          required: false
+          schema:
+            type: string
+            enum: [customer, agent, underwriter, claim_officer, admin]
+        - name: status
+          in: query
+          description: Filter by account status
+          required: false
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+        - $ref: '#/components/parameters/sortParam'
+        - $ref: '#/components/parameters/searchParam'
+      responses:
+        200:
+          description: Users retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+    post:
+      summary: Create user (admin)
+      description: Create a new user account (admin only)
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fullName
+                - email
+                - role
+              properties:
+                fullName:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                  example: "Jane Smith"
+                email:
+                  type: string
+                  format: email
+                  example: "jane.smith@example.com"
+                phone:
+                  type: string
+                  pattern: '^\+251[0-9]{9}$'
+                  example: "+251922345678"
+                role:
+                  type: string
+                  enum: [customer, agent, underwriter, claim_officer, admin]
+                  example: "agent"
+                password:
+                  type: string
+                  minLength: 8
+                  description: Auto-generated if not provided
+                address:
+                  $ref: '#/components/schemas/Address'
+      responses:
+        201:
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+                  message:
+                    type: string
+                    example: "User created successfully"
+
+  /admin/reports/{type}:
+    get:
+      summary: Generate regulatory reports
+      description: Generate various regulatory and compliance reports
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: path
+          required: true
+          description: Type of report to generate
+          schema:
+            type: string
+            enum: [financial_performance, claims_experience, customer_protection, data_protection, anti_fraud]
+        - name: period
+          in: query
+          description: Reporting period
+          required: false
+          schema:
+            type: string
+            enum: [monthly, quarterly, yearly]
+            default: monthly
+        - name: format
+          in: query
+          description: Report format
+          required: false
+          schema:
+            type: string
+            enum: [json, pdf, excel]
+            default: json
+        - name: startDate
+          in: query
+          description: Custom start date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          description: Custom end date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        200:
+          description: Report generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  report:
+                    type: object
+                    description: Generated report data
+                  metadata:
+                    type: object
+                    properties:
+                      generatedAt:
+                        type: string
+                        format: date-time
+                      period:
+                        type: string
+                      compliance:
+                        type: object
+                        description: Compliance validation results
+
+  /analytics/{type}:
+    get:
+      summary: Get analytics data
+      description: Retrieve various analytics and business intelligence data
+      tags:
+        - Analytics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: path
+          required: true
+          description: Type of analytics data
+          schema:
+            type: string
+            enum: [dashboard, policies, claims, customers, revenue, performance]
+        - name: period
+          in: query
+          description: Analysis period
+          required: false
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d, 90d, 1y]
+            default: 30d
+        - name: groupBy
+          in: query
+          description: Grouping dimension
+          required: false
+          schema:
+            type: string
+            enum: [day, week, month, quarter, year, region, product, agent]
+            default: day
+      responses:
+        200:
+          description: Analytics data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    description: Analytics data with charts and metrics
+                  period:
+                    type: string
+                    example: "30d"
+                  generatedAt:
+                    type: string
+                    format: date-time
+
+  /ai/risk-assessment:
+    post:
+      summary: AI-powered risk assessment
+      description: Perform comprehensive risk assessment using AI/ML models
+      tags:
+        - AI Services
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - policyData
+              properties:
+                policyData:
+                  type: object
+                  description: Policy and risk data for assessment
+      responses:
+        200:
+          description: Risk assessment completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  assessment:
+                    type: object
+                    properties:
+                      riskScore:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.25
+                      riskLevel:
+                        type: string
+                        enum: [low, medium, high]
+                        example: "low"
+                      confidence:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.85
+                      factors:
+                        type: object
+                        description: Risk factors considered
+                      insights:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              enum: [warning, info, critical]
+                            message:
+                              type: string
+                            impact:
+                              type: string
+                      recommendations:
+                        type: array
+                        items:
+                          type: string
+                      timestamp:
+                        type: string
+                        format: date-time
+
+  /ai/fraud-detection:
+    post:
+      summary: AI-powered fraud detection
+      description: Analyze claims and transactions for potential fraud
+      tags:
+        - AI Services
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - targetData
+                - analysisType
+              properties:
+                targetData:
+                  type: object
+                  description: Data to analyze for fraud
+                analysisType:
+                  type: string
+                  enum: [claim, transaction, user_behavior]
+                  example: "claim"
+      responses:
+        200:
+          description: Fraud analysis completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  analysis:
+                    type: object
+                    properties:
+                      isFraudulent:
+                        type: boolean
+                        example: false
+                      riskScore:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.15
+                      confidence:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.78
+                      indicators:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                            severity:
+                              type: string
+                            description:
+                              type: string
+                      recommendations:
+                        type: array
+                        items:
+                          type: string
+                      timestamp:
+                        type: string
+                        format: date-time
+
+  /ai/customer-insights:
+    get:
+      summary: AI-powered customer insights
+      description: Generate personalized insights and recommendations for customers
+      tags:
+        - AI Services
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: customerId
+          in: query
+          description: Customer ID for analysis
+          required: false
+          schema:
+            type: string
+        - name: insightType
+          in: query
+          description: Type of insights to generate
+          required: false
+          schema:
+            type: string
+            enum: [behavior, churn, cross_sell, retention]
+            default: behavior
+      responses:
+        200:
+          description: Customer insights generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  insights:
+                    type: object
+                    properties:
+                      customerId:
+                        type: string
+                      engagement:
+                        type: object
+                        description: Customer engagement metrics
+                      riskProfile:
+                        type: object
+                        description: Risk assessment profile
+                      churnProbability:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                        example: 0.12
+                      recommendations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                            priority:
+                              type: string
+                            action:
+                              type: string
+                            reason:
+                              type: string
+                      segments:
+                        type: array
+                        items:
+                          type: string
+                        description: Customer segments
+                      nextBestActions:
+                        type: array
+                        items:
+                          type: object
+                          description: Recommended next actions
+                      timestamp:
+                        type: string
+                        format: date-time
+
+  /compliance/check:
+    get:
+      summary: Run compliance checks
+      description: Execute automated compliance verification checks
+      tags:
+        - Compliance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: checkType
+          in: query
+          description: Specific compliance check to run
+          required: false
+          schema:
+            type: string
+            enum: [data_protection, financial_reporting, claims_processing, customer_protection, anti_fraud, gdpr_compliance, aml_compliance, risk_management]
+      responses:
+        200:
+          description: Compliance check completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  results:
+                    type: object
+                    properties:
+                      timestamp:
+                        type: string
+                        format: date-time
+                      overallStatus:
+                        type: string
+                        enum: [compliant, non_compliant, critical_violations, needs_review]
+                        example: "compliant"
+                      checks:
+                        type: object
+                        description: Individual check results
+                      recommendations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            check:
+                              type: string
+                            recommendation:
+                              type: string
+                            priority:
+                              type: string
+
+  /health:
+    get:
+      summary: System health check
+      description: Check system health and status
+      tags:
+        - System
+      responses:
+        200:
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "1.0.0"
+                  uptime:
+                    type: number
+                    description: System uptime in seconds
+                    example: 1296000
+                  services:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        enum: [healthy, unhealthy]
+                        example: "healthy"
+                      cache:
+                        type: string
+                        enum: [healthy, unhealthy]
+                        example: "healthy"
+                      external:
+                        type: object
+                        description: External service status
+                  metrics:
+                    type: object
+                    properties:
+                      responseTime:
+                        type: number
+                        example: 245
+                      activeConnections:
+                        type: number
+                        example: 23
+                      memoryUsage:
+                        type: number
+                        example: 0.75
+        503:
+          description: System is unhealthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "unhealthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Database connection failed", "High memory usage"]

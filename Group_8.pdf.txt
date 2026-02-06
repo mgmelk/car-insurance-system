@@ -1,0 +1,583 @@
+Software Design Specification (SDS)
+Tsehay Insurance – Car Insurance Agent–Customer Management
+System
+Department of Computer Science
+Addis Ababa University
+Group Members:
+ Tinsae Aysheshim - UGR/3476/16
+ Nahom Temesgen Nadew - UGR/0358/16
+ Simret Yitbarek - UGR/7269/16
+ Meresiet Zekiyos - UGR/8817/16
+ Kirubel Lemma - UGR/0030/16
+ Melkamu Gatew - UGR/1687/15
+Instructor: Mr. Aderaw Semma
+Date: November 29, 2025
+Table Of Contents
+1. Introduction ...........................................................................................................................................1
+1.1 Purpose (for SDS Document) .......................................................................................................1
+1.2 General Overview ........................................................................................................................ 1
+1.3 Development Methods & Contingencies .................................................................................... 2
+2. System Architecture .............................................................................................................................. 3
+2.1 Subsystem Decomposition .......................................................................................................... 3
+2.2 Hardware/Software Mapping (Deployment Diagram) ................................................................7
+This part of the SDS answers ............................................................. Error! Bookmark not defined.
+2.3 Access Control ........................................................................................................................... 10
+ JWT Token-Based Access Control .............................................................................................12
+3. Object Model ....................................................................................................................................... 13
+3.1 Class Diagram ............................................................................................................................ 13
+3.2 Sequence Diagram .....................................................................................................................14
+3.3 State Chart Diagram (Optional) .................................................... Error! Bookmark not defined.
+4. Detailed Design ....................................................................................................................................15
+4.1 User Class ...................................................................................................................................15
+4.2 Customer Class (inherits User) .................................................................................................. 16
+4.3 Agent Class (inherits User) ........................................................................................................ 17
+4.4 Policy Class .................................................................................................................................17
+4.5 Claim Class ................................................................................................................................. 18
+4.6 Payment Class ............................................................................................................................18
+4.7 Notification Class ....................................................................................................................... 19
+4.8 Summary of Interactions ........................................................................................................... 19
+5. References ........................................................................................................................................... 19
+Definitions, Acronyms, and Abbreviations
+ Definitions
+Policyholder: An individual or entity that has purchased an insurance policy
+and is covered under its terms
+Premium: Periodic payment made by the policyholder to maintain insurance
+coverage
+Claim: Formal request by a policyholder for compensation under an
+insurance policy
+Commission: Percentage-based compensation paid to sales agents for
+policies sold
+Renewal: Process of extending an existing insurance policy beyond its original
+term
+Core Insurance System: The primary operational software currently used by
+Tsehay Insurance for policy management
+ Acronyms and Abbreviations
+SRS: Software Requirements Specification
+SDS: Software Design Specification
+SC: Share Company
+UI: User Interface
+UX: User Experience
+API: Application Programming Interface
+DBMS: Database Management System
+SSL/TLS: Secure Sockets Layer / Transport Layer Security
+RBAC: Role-Based Access Control
+ETB: Ethiopian Birr (currency)
+HR: Human Resources
+DFD: Data Flow Diagram
+1
+ERD: Entity Relationship Diagram
+1. Introduction
+1.1 Purpose (for SDS Document)
+Purpose of the Software Design Specification
+This Software Design Specification (SDS) document provides the comprehensive
+technical architecture and design blueprint for the Tsehay Insurance Customer-
+Agent Portal System. The primary objectives of this document are to:
+Translate Requirements into Technical Specifications: Convert the business
+requirements outlined in the Software Requirements Specification (SRS) into
+detailed technical design elements
+Define System Architecture: Specify the overall system structure, including
+component relationships, data flows, and integration points
+Establish Development Guidelines: Provide clear technical direction for
+developers during the implementation phase
+Ensure Design Consistency: Maintain uniform design patterns and coding
+standards across all system components
+Facilitate Stakeholder Review: Enable technical stakeholders to evaluate the
+proposed solution before development begins
+This SDS serves as the foundational technical reference that guides the development
+team in building a robust, scalable, and maintainable system that aligns with Tsehay
+Insurance's operational requirements and strategic objectives.
+1.2 General Overview
+The Tsehay Insurance Customer–Agent Portal System is designed to modernize and streamline the
+company’s car insurance operations by providing a unified digital platform for customers, sales agents,
+and administrators. The system addresses existing challenges such as limited reporting, difficulty
+correcting data errors, network instability, and heavy reliance on manual communication methods. By
+2
+introducing dedicated portals and automated workflows, the system improves efficiency,
+transparency, and user experience across the entire policy and claims lifecycle.
+The overall system architecture is structured in a multi-layered, modular design that separates user
+interaction, business logic, data management, and external service integration. The portal includes
+responsive web interfaces for customers and agents, an administrative dashboard for staff, and
+secure mechanisms for policy handling, claim submission, renewal notifications, payment
+management, and real-time reporting.
+System and Software Architecture Overview
+The high-level design includes four main layers:
+ Presentation Layer:
+A responsive, browser-based interface used by customers, agents, and administrators to perform
+their respective tasks.
+ Business Logic Layer:
+Handles workflows such as policy registration, claim processing, premium tracking, commission
+calculation, notifications, authentication, and reporting.
+ Database Layer:
+A relational database storing structured data related to customers, agents, policies, claims, payments,
+and system activities.
+Designed with proper relationships, integrity constraints, and secure handling of sensitive information.
+ Integration Layer:
+Facilitates secure communication with external systems, including payment services, SMS gateways,
+email providers, and the company’s internal operational systems.
+Design Goals
+The primary objectives guiding the system’s design include:
+ Deliver a secure and user-friendly platform for managing insurance services.
+ Reduce manual workload through automation of policy, payment, and claims processes.
+ Improve communication with real-time notifications and reminders.
+ Provide accurate, detailed reporting tools for management decision-making.
+ Ensure data integrity, reliability, and availability across all modules.
+ Build a scalable and modular structure to support future expansion beyond car insurance.
+1.3 Development Methods & Contingencies
+Development Methods
+The development of the Tsehay Insurance Customer–Agent Portal follows a structured Waterfall
+methodology, where each phase is completed in sequence to ensure clarity, traceability, and full
+alignment with the system’s functional and non-functional requirements. This approach is suitable
+due to the clearly defined scope, stable business processes, and the need for thorough
+documentation at every stage.
+The design phase focuses on translating the defined requirements into a complete technical blueprint,
+including system architecture, component structure, interface specifications, data organization, and
+integration mechanisms.
+Industry-standard practices such as object-oriented design, UML diagramming, modular architecture,
+and relational database design are applied throughout the process. The chosen technologies
+(React/Angular, Spring Boot/Node.js, MySQL/PostgreSQL) support a scalable and maintainable
+architecture suited to the system’s operational needs.
+Contingencies
+Certain uncertainties may influence the system’s design direction. The following contingencies ensure
+flexibility if changes arise:
+3
+ Integration Dependencies:
+Interfaces with internal systems or external services (payment providers, SMS/email gateways) may
+evolve.
+Contingency: Use abstraction layers and modular connectors to accommodate new specifications.
+ Network Instability:
+Known connectivity issues may affect communication between components.
+Contingency: Implement retry logic, temporary caching, and fault-tolerant request handling.
+ Third-Party Service Variability:
+External services may change availability, pricing, or API structure.
+Contingency: Adopt replaceable service adapters to switch providers with minimal redesign.
+ Data Migration Challenges:
+Importing existing customer, agent, and policy data may introduce inconsistencies.
+Contingency: Use validation scripts and phased migration steps.
+ Scope or Operational Adjustments:
+Future expansion to additional insurance types or new business requirements may arise.
+Contingency: Maintain modular system design and extendable data models.
+ Time & Resource Limitations:
+The project operates under a fixed development schedule and restricted resources.
+Contingency: Prioritize essential modules and defer advanced features to later phases
+2. System Architecture
+2.1 Subsystem Decomposition
+The Comprehensive Car Insurance Agent–Customer Management and Portal
+System
+for Tsehay Insurance S.C. is decomposed into well- defined subsystems to ensure
+modularity, scalability, maintainability, and smooth integration with external
+services such as the Core Insurance System, SMS gateways, and payment services.
+Each subsystem encapsulates a specific group of responsibilities and
+communicates
+with others through controlled, secure interfaces. This decomposition aligns
+with
+the SRS requirements and supports clear separation of concerns during
+development.
+2.1.1 Overview of Subsystems
+The system consists of the following major subsystems:
+1. User Management Subsystem
+ Handles user registration, authentication, and authorization.
+ Supports login for Customers, Agents, Administrators, and Claims Officers.
+ Manages profiles and role- based access control (RBAC).
+ Ensures secure communication through SSL/TLS.
+4
+2. Policy Management Subsystem
+ Manages the lifecycle of car insurance policies.
+
+Handles policy registration, renewal, cancellation.
+ Generates policy certificates and links policies to customers and agents.
+ Interacts with payments, notifications, and document storage.3. Claims
+Management Subsystem
+ Facilitates online claim submission by customers.
+ Handles document upload (photos, police reports).
+ Assigns claims to Claims Officers.
+ Supports approval, rejection, or pending workflows.
+ Sends claim status notifications via email/SMS.
+4. Payment & Billing Subsystem
+ Handles premium payments, bank transfer confirmations, mobile money
+inputs.
+ Records claim settlements (cash, bank transfer, cheque).
+ Integrates with external payment gateways.
+ Generates payment receipts and connects with Policy and Claims
+subsystems.
+5. Agent Management Subsystem
+ Provides tools for agents to manage customers and policy sales.
+ Tracks commissions, renewals, unpaid premiums.
+ Generates agent performance dashboards.
+6. Document Management Subsystem
+ Stores uploaded documents securely.
+
+Handles digital receipts, certificates, accident photos, PDFs.
+ Enforces document size, type, and security constraints.7. Reporting &
+Analytics Subsystem
+ Generates detailed reports for administrators.
+ Provides analytics on policies, claims, agent performance.
+ Supports real- time dashboards for decision making.
+8. Notification & Communication Subsystem
+ Sends SMS and email notifications.
+ Delivers reminders for renewals, unpaid premiums, claim updates.
+
+Interacts with external SMS/email APIs.
+9. Integration Subsystem (Core Insurance System Interface)
+ Facilitates structured communication with the existing Core Insurance
+System.
+ Synchronizes policy, customer, and payment data when required.
+
+Ensures data consistency between both systems.
+10. Administration & Monitoring Subsystem
+ Allows administrators to correct errors, update records, and configure
+system
+settings.
+ Maintains activity logs and monitors system security.
+
+5
+Provides system- wide access management.
+2.1.2 Subsystem Interaction Summary
+ The User Management Subsystem authenticates all system access.
+ The Policy Management Subsystem interacts with Payments, Notifications,
+Documents, and Reporting for full policy lifecycle operations.
+ Claims Management is central and connects to Documents, Notifications,
+Payment, and Service Providers.
+ Payment & Billing integrates external gateways and feeds financial data into
+Policy and Claims processes.
+ Document Management serves Policy and Claims with secure file storage.
+ Notifications serve all subsystems for communication and reminders.
+
+Reporting pulls aggregated data from User, Policy, Claims, and Payments.
+
+Integration Subsystem links the system with Tsehay Insurance’s Core Insurance
+System to avoid data redundancy.
+ Administrators use the Admin Subsystem to oversee all components.
+2.1.3 Subsystem Architecture Description (Textual Diagram)
+6
+User Interface
+(Customer Portal | Agent Portal | Admin Dashboard)
+interacts with
+Application Logic Layer
+- User Management Subsystem
+- Policy Management Subsystem
+- Claims Management Subsystem
+- Payment & Billing Subsystem
+- Agent Management Subsystem
+- Reporting & Analytics Subsystem
+stores/reads
+Data Layer
+(MySQL / PostgreSQL Relational Database)
+Customer | Agent | Policy | Claims | Payments
+Documents Storage
+7
+2.2 Hardware/Software Mapping (Deployment
+Diagram)
+This section describes how the major software components of the system are mapped
+onto the hardware environment in which they will operate. It ensures clarity on which
+parts of the system run on which hardware nodes and how they interact.
+2.2.1 Hardware Environment
+The system will operate in a client–server architecture consisting of:
+1. Client-Side Hardware
+ User devices: desktops, laptops, tablets, and smartphones.
+ Minimum requirements:
+o 4 GB RAM
+o Modern web browser (Chrome/Firefox/Edge)
+o Stable internet connection
+These devices run no local software installation except the browser.
+2. Server-Side Hardware
+The system will be deployed on cloud-hosted or physical servers available to Tsehay
+Insurance.
+Expected server specs:
+Component Description
+Application Server Runs backend services (Node.js or Spring
+Boot)
+Database Server Hosts MySQL/PostgreSQL DBMS
+Optional Integration Server Handles API communication with the
+existing Core Insurance System
+Storage Unit Stores documents: claim attachments,
+policy PDFs, logs
+Minimum recommended server specs:
+ Quad-core CPU
+ 8–16 GB RAM
+ SSD storage 250GB+
+ HTTPS/SSL enabled
+ 99% uptime SLA (depending on hosting provider)
+2.2.2 Software-to-Hardware Mapping
+8
+Client Device
+ Frontend Web Application (React)
+ Browser rendering engine
+ SSL/TLS connection handler
+Application Server
+ Backend Service Layer (Node.js/Spring Boot)
+ Authentication Service (JWT-based)
+ Business Logic Modules:
+o Policy Management Module
+o Customer Portal Module
+o Agent Portal Module
+o Claims Management Module
+o Notification Module (Email/SMS)
+ API Gateway for integration with:
+o SMS providers
+o Email service
+o Payment providers
+o Core Insurance System
+Database Server
+ MySQL/PostgreSQL databases:
+o user
+o policy
+o agent
+o claim
+o payment
+o logs
+File/Media Storage
+ Document storage (claim images, receipts, policy PDFs)
+ Daily backup system
+9
+
+10
+2.2.3 Module-to-Node Allocation Table
+System Module Client Device App Server DB Server Storage
+Authentication
+Module ✓ ✓ ✓ —
+Customer Portal ✓ ✓ ✓ ✓
+Agent Portal ✓ ✓ ✓ ✓
+Admin
+Dashboard ✓ ✓ ✓ ✓
+Policy
+Management — ✓ ✓ ✓
+Claims
+Management — ✓ ✓ ✓
+Reporting &
+Analytics — ✓ ✓ —
+Notification
+Service — ✓ — —
+Payment
+Integration — ✓ — —
+Core System
+Integration — ✓ ✓ —
+2.3 Access Control
+This section defines how the system restricts user actions and protects sensitive
+insurance data using Role-Based Access Control (RBAC).
+2.3.1 User Roles
+The system supports three main user roles:
+ Customer (Policyholder)
+ Sales Agent
+ Administrator (Tsehay Staff)
+Each role has clearly defined permissions to ensure confidentiality, integrity, and
+controlled data access.
+2.3.2 Access Control Model: RBAC
+The system will use a Role-Based Access Control model, where:
+ Each user is assigned a role
+ Each role has specific permissions
+ Permissions map to features, API endpoints, and database operations
+11
+Authentication:
+ Handled using secure login (username + password)
+ Passwords stored using bcrypt or Argon2 hashing
+Authorization:
+ Implemented using JWT tokens + server-side role validation
+2.3.3 Permissions Matrix
+Customer Permissions
+Function View Create Update Delete
+Own Profile ✓ — ✓ —
+Own Insurance
+Policies ✓ ✓(new
+policy) ✓(renew) —
+Claims ✓ ✓(submit
+claim)
+— —
+Notifications ✓ — — —
+Payments ✓ ✓ — —
+Customers cannot see or modify other customers, policies of others, or backend
+administrative features.
+Agent Permissions
+Function View Create Update Delete
+Assigned
+Customers
+✓ ✓ ✓ —
+Customer
+Policies
+✓ ✓(register
+policy)
+✓(renew/update) —
+Commissions ✓ — — —
+Sales Reports ✓ — — —
+Renewals ✓ — — —
+Agents cannot:
+ View or modify admin settings
+ Access claims beyond viewing status for their customers
+ Approve/reject claims
+Administrator Permissions
+Function View Create Update Delete
+12
+Customers ✓ ✓ ✓ ✓
+Agents ✓ ✓ ✓ ✓
+Policies ✓ ✓ ✓ ✓
+Claims ✓ — ✓(approve/reject) —
+Reports ✓ — — —
+System
+configurations
+✓ ✓ ✓ ✓
+Administrators have full control except they do not impersonate users for ethical
+reasons.
+2.3.4 Access Control Enforcement Mechanisms
+ JWT Token-Based Access Control
+o Token issued at login
+o Role encoded inside token
+o Middleware checks token validity
+ Server-Side Authorization Filters
+o Backend validates role before processing request
+o Unauthorized access returns HTTP 403
+ Frontend Route Guarding
+o React Router restricts pages based on role
+o Prevents accidental access
+ Database Access Restrictions
+o No direct DB access for clients
+o Only backend interacts with DB
+o Queries filtered by user role
+ Audit Logging
+o Every critical action (policy creation, claim approval, data edit) is
+logged
+o Tracks user, timestamp, and old/new values
+13
+3. Object Model
+3.1 Class Diagram
+
+14
+3.2 Sequence Diagram
+Sequence: Submit Claim
+Submitted → Under Review → Approved → Closed
+→ Rejected → Closed
+15
+4. Detailed Design
+This section describes the internal structure of the system using object-oriented design.
+Each class identified in the Class Diagram and Sequence Diagrams is specified in detail, including:
+Attributes
+Operations
+Visibility
+Invariants
+Pre-conditions & post-conditions
+Only core classes relevant to the Car Insurance Agent–Customer Management System are included.
+4.1 User Class
+Table 4.1 – User Class
+Attribute Type Visibility Invariant
+user_id Integer Public Must be unique and not null
+16
+Attribute Type Visibility Invariant
+full_name String Public Cannot contain digits or special
+characters
+email String Private Must contain '@' and '.' in a valid
+format
+password_hash String Private Stored in hashed form only
+role Enum Public Must be one of {customer, agent,
+admin, officer}
+phone String Public Must start with +251 or 09 and
+length = 10–13
+Table 4.2 – User Class Operations
+Operation Visibility Return
+Type Arguments Pre-Condition Post-Condition
+login() Public Token email,
+password
+User exists and password is
+correct
+JWT token is
+generated
+updateProfile() Public void new values User is authenticated User profile is
+updated
+4.2 Customer Class (inherits User)
+Table 4.3 – Customer Class Attributes
+Attribute Type Visibility Invariant
+address String Public Must not be null
+policies List<Policy> Public Represents all policies owned by customer
+Table 4.4 – Customer Class Operations
+Operation Visibility Return
+Type Arguments Pre-Condition Post-Condition
+viewPolicies() Public List – Customer is
+authenticated Returns customer’s policies
+submitClaim() Public void claim data Customer has an active Claim is stored and assigned
+17
+Operation Visibility Return
+Type Arguments Pre-Condition Post-Condition
+policy to officer
+4.3 Agent Class (inherits User)
+Table 4.5 – Agent Class Attributes
+Attribute Type Visibility Invariant
+commission_rate Decimal Public Must be ≥ 0
+assigned_customers List<Customer> Public Represents customers under agent
+Table 4.6 – Agent Class Operations
+Operation Visibility Return Arguments Pre-Condition Post-Condition
+registerPolicy() Public Policy customer info,
+policy info Customer exists Policy is created and
+linked
+viewCommissions() Public Decimal month/year Agent exists Returns total
+commissions
+viewCustomers() Public List – Agent is
+authenticated
+Returns managed
+customers
+4.4 Policy Class
+Table 4.7 – Policy Class Attributes
+Attribute Type Visibility Invariant
+policy_id Integer Public Unique and not null
+policy_type String Public "Car Insurance" only (current version)
+premium Decimal Public Must be > 0
+start_date Date Public Must not be null
+end_date Date Public Must be ≥ start_date
+status Enum Public {active, expired, cancelled}
+Table 4.8 – Policy Class Operations
+18
+Operation Visibility Return Arguments Pre-Condition Post-Condition
+calculatePremium() Public Decimal risk factors Policy data is valid Premium value returned
+renew() Public void new_end_date Policy is active end_date is updated
+4.5 Claim Class
+Table 4.9 – Claim Class Attributes
+Attribute Type Visibility Invariant
+claim_id Integer Public Unique, not null
+policy_id Integer Public Must reference existing policy
+description Text Public Cannot be empty
+claim_amount Decimal Public Must be > 0
+submitted_at Timestamp Public Auto-generated
+status Enum Public {Pending, Approved, Rejected}
+officer_comment Text Public Optional
+Table 4.10 – Claim Class Operations
+Operation Visibility Return Arguments Pre-Condition Post-Condition
+submit() Public Integer claim data Policy is active Claim is stored
+review() Public void status,
+comment
+Claim is
+submitted
+Claim marked
+Approved/Rejected
+requestMoreDocs() Public void message Claim is under
+review Customer notified
+4.6 Payment Class
+Table 4.11 – Payment Class Attributes
+Attribute Type Visibility Invariant
+payment_id Integer Public Unique
+policy_id Integer Public Must reference existing policy
+amount Decimal Public > 0
+method Enum Public {cash, bank_transfer, mobile_money}
+reference_code String Public Optional for some methods
+verified Boolean Public Default = false
+19
+Table 4.12 – Payment Class Operations
+Operation Visibility Return Arguments Pre-Condition Post-Condition
+verifyPayment() Public void reference_code Payment exists Payment marked verified
+generateReceipt() Public PDF – Payment is verified Receipt generated
+4.7 Notification Class
+Table 4.13 – Notification Class Attributes
+Attribute Type Visibility Invariant
+notification_id Integer Public Unique
+user_id Integer Public Must be valid user
+message String Public Must not be empty
+type Enum Public {email, sms, in_app}
+status Enum Public {sent, pending, failed}
+4.8 Summary of Interactions
+Customers interact with Policy, Claim, Payment, and Notification.
+Agents interact with Customer, Policy, and Commission logic.
+Claims Officers interact with Claim only.
+Admins interact with all classes.
+5. References
+Sommerville, Ian. Software Engineering, 10th Edition.
+Pressman, R. Software Engineering: A Practitioner’s Approach.
+UML Tutorials – Tutorialspoint (Accessed 2025).
+Node.js Documentation – nodejs.org
+20
+React Documentation – react.dev
+PostgreSQL Documentation – postgresql.org

@@ -1,0 +1,24 @@
+// TEMPORARY SIMPLE ENDPOINT - NO MIDDLEWARE
+// Add this to server.js BEFORE other routes
+
+app.get("/api/test-policies-direct", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) {
+      return res.status(401).json({ error: "No token" });
+    }
+    
+    const jwt = require('jsonwebtoken');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    const Policy = (await import('./models/Policy.js')).default;
+    const policies = await Policy.find({ customerId: decoded.id })
+      .select("policyNumber productName status")
+      .limit(5)
+      .lean();
+    
+    res.json({ success: true, policies, count: policies.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message, stack: error.stack });
+  }
+});

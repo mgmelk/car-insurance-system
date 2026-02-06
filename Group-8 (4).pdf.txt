@@ -1,0 +1,590 @@
+Addis Ababa University
+College of Natural and Computational Sciences
+Department of Computer Science
+Comprehensive Car Insurance Agent-
+Customer Management and Portal
+System
+Requirement Gathering Document
+Group Members:
+ Tinsae Aysheshim - UGR/3476/16
+ Nahom Temesgen Nadew - UGR/0358/16
+ Hayelom Girmay - UGR/1521/16
+ Simret Yitbarek - UGR/7269/16
+ Meresiet Zekiyos - UGR/8817/16
+ Kirubel Lemma - UGR/0030/16
+ Melkamu Gatew - UGR/1687/15
+Instructor: Mr. Aderaw Semma
+Date: October 25th 2025
+ACKNOWLEDGMENT
+The project team would like to express sincere gratitude to Mr. Abebe Sisay, Human
+Resources Manager at Tsehay Insurance S.C., for his time, cooperation, and
+valuable insights during the requirement gathering phase of this project.
+His contributions provided us with a clearer understanding of the company’s
+operational processes, existing challenges, and expectations for the proposed Car
+Insurance Agent-Customer Management System.
+We also appreciate the support of Tsehay Insurance staff who participated in
+discussions and shared practical perspectives that shaped our system requirements.
+Table of contents
+1. INTRODUCTION ..................................................................................................................................... 1
+1.1 Purpose ............................................................................................................................................1
+1.2 Scope ............................................................................................................................................... 1
+1.3 Overview ..........................................................................................................................................1
+1.4 Company Location ........................................................................................................................... 2
+1.5 Requirement Elicitation Techniques ............................................................................................... 2
+2. OVERALL DESCRIPTION ..........................................................................................................................4
+2.1 Product Perspective .........................................................................................................................4
+2.2 Product Functions ............................................................................................................................5
+2.3 User Characteristics .........................................................................................................................5
+2.4 General Constraints ......................................................................................................................... 6
+3. EXTERNAL INTERFACE REQUIREMENTS .................................................................................................7
+3.1 User Interfaces .................................................................................................................................7
+3.2 Hardware Interfaces ........................................................................................................................ 7
+3.3 Software Interfaces ......................................................................................................................... 8
+3.4 Communications Interfaces .............................................................................................................8
+4. SYSTEM FEATURES .................................................................................................................................9
+4.1 Functional Requirement or Feature #1 – Customer Portal .............................................................9
+4.2 Functional Requirement or Feature #2 – Agent Portal ................................................................... 9
+5. USE CASES ..............................................................................................................................................9
+5.1 Use Case #1: Policy Registration ......................................................................................................9
+5.2 Use Case #2: Claim Submission and Processing ............................................................................ 11
+6. OTHER NONFUNCTIONAL REQUIREMENTS .........................................................................................13
+6.1 Performance .................................................................................................................................. 13
+6.2 Reliability ....................................................................................................................................... 13
+6.3 Availability ..................................................................................................................................... 13
+6.4 Security .......................................................................................................................................... 14
+6.5 Maintainability ...............................................................................................................................14
+6.6 Portability ...................................................................................................................................... 14
+7. OTHER REQUIREMENTS .......................................................................................................................14
+7.1 Design Constraints .........................................................................................................................14
+7.2 Logical Database Requirements .................................................................................................... 15
+7.3 Other Requirements ......................................................................................................................16
+7.4 Change Management Process ....................................................................................................... 16
+8. REFERENCES .........................................................................................................................................16
+9. APPENDICES ....................................................................................................................................... 17
+9.1 Appendix 1 – Key Company Information .......................................................................................17
+9.2 Appendix 2 – Additional Notes and Considerations ......................................................................17
+1
+1. INTRODUCTION
+1.1 Purpose
+The Tsehay Insurance Customer-Agent Portal System aims to enhance the management and delivery
+of car insurance services by offering a centralized, efficient, and user-friendly digital platform. The key
+objectives of this system are:
+• Empower Customers: Enables customers to have direct control over their insurance needs by
+enabling them to register for policies, administer their profiles, renew their coverage, and submit
+claims in a straightforward manner.
+• Equip Sales Agents: Provide sales agents with the necessary tools to effectively manage their
+customer portfolios, track sales performance, send reminders for policy renewals, and accurately
+monitor commissions.
+• Support Decision-Makers: Offer a detailed, real-time reporting dashboard that facilitates better
+monitoring, evaluation, and strategic planning.
+• Enhance Operational Resilience: Develop a scalable, secure, and reliable system that reduces errors,
+reduces processing delays, and ensures smooth interactions among all stakeholders.
+1.2 Scope
+The scope of this project is clearly outlined to ensure focused development and manage stakeholder
+expectations.
+Deliverables of the Project:
+• A unified, integrated web-based platform featuring dedicated portals for customers, sales agents,
+and administrators.
+• Essential functional modules for policy registration, tracking premium payments, and submitting
+claims.
+• An agent portal designed for customer management, sales tracking, renewal reminders, and
+commission oversight.
+• An admin portal for comprehensive management of policies, claims, users, and system reports.
+• Role-Based Access Control (RBAC) to securely differentiate functionalities for customers, agents,
+and administrators.
+• Integration of various secure payment options, including bank transfers, mobile money, and other
+digital transactions.
+1.3 Overview
+2
+Project Overview: Tsehay Insurance Customer-Agent Portal System
+This project details the design and development of a comprehensive web-based Car Insurance Agent-
+Customer Management and Portal System for Tsehay Insurance. It is designed to directly tackle the
+limitations present in the current Core Insurance System, focusing on improving operational efficiency,
+empowering agents, and enhancing the customer experience. By establishing dedicated portals for
+both customers and agents, integrating payment solutions, and providing robust reporting tools, the
+system seeks to streamline the entire policy lifecycle---from registration and renewal to claims
+submission and commission tracking. This initiative represents a strategic move towards digital
+transformation, promoting transparency, strengthening decision-making processes, and ultimately
+boosting customer satisfaction and business growth for Tsehay Insurance.
+1.4 Company Location
+Tsehay Insurance S.C. is headquartered in Addis Ababa, Ethiopia, specifically located at Bole Bridge,
+in front of Brass Hospital.
+Here is the link to the exact location of Tsehay Insurance S.C.: Tsehay insurance real location in google
+maps
+Below is the screenshot of the location of the company taken from google maps
+Figure 1: Map showing Tsehay Insurance S.C. head office (source: Google Maps)
+1.5 Requirement Elicitation Techniques
+To gather accurate information about the system requirements, the project team applied a
+combination of requirement elicitation techniques. These approaches helped in understanding the
+needs of Tsehay Insurance S.C.
+Interviews:
+A structured interview was conducted with Mr. Abebe Sisay, Human Resources Manager at Tsehay
+Insurance S.C., along with relevant department representatives.
+The objective was to collect detailed information about the company’s background, current insurance
+operations, and system requirements.
+The summarized questions and answers from the session are presented below.
+3
+1. Company Overview
+Q1: Can you tell us briefly about your company (size, number of employees, years in service)?
+A: The company has 384 employees and was established in March 2012 G.C.
+Q2: What types of insurance do you currently offer (car only, or also health, property, etc.)?
+A: Tsehay Insurance provides General Insurance (covering around 40 different service categories), as
+well as Life and Medical Insurance.
+Q3: Do you already use any digital system/software for managing insurance? If yes, what are its
+limitations?
+A: Yes. The company uses a Core Insurance System, introduced about three months ago. However, it
+has notable limitations:
+It doesn’t generate full or satisfactory reports.
+It lacks flexibility — correcting errors in the system is difficult once data is entered.
+2. Customers & Agents
+Q4: How many agents work with the company?
+A: There are more than 250 sales agents.
+Q5: How many customers/policyholders do you currently serve?
+A: The company serves over 60,000 customers.
+Q6: How do customers currently buy policies (in-person, phone, online, via agents)?
+A: Customers usually buy policies in person, either directly from the company or through agents and
+brokers.
+Q7: How do agents and customers currently communicate? (phone calls, email, physical visits,
+WhatsApp, etc.)
+A: They mainly communicate through phone calls, WhatsApp (social media), and in-person meetings.
+3. Current Processes (Existing System)
+Q8: How do you currently manage policy issuance?
+A: Policy issuance is handled using the Core Insurance System.
+Q9: How do you currently handle policy renewals?
+A: Renewals are also managed through the Core Insurance System, which includes an alarm feature
+that notifies when renewals are due.
+Q10: How are claims filed and processed today?
+A: Claims are processed in person, as customers must visit the company to file them.
+Q11: How are payments collected (cash, bank transfer, online payment, mobile money, etc.)?
+A:Policy payments: collected through cash and bank transfer.
+Claim payments: made via cash, bank transfer, or check.
+Q12: How do you keep records of customers, agents, and policies?
+A: Records are maintained using the Core Insurance System.
+Q13: What are the main pain points/complaints with your current system?
+A:Frequent network instability.
+Lack of flexibility when correcting data.
+Limited reporting and error-handling capability.
+4
+Observation:
+Team members visited Tsehay Insurance’s main office to observe daily operations, customer
+registration, and claim handling processes.
+This helped in understanding workflow, data entry procedures, and customer-agent interactions.
+Document Review:
+Existing company documents such as policy registration forms, claim forms, and the Core Insurance
+System user manuals were reviewed.
+These resources provided insights into the company’s data structure and processes that the new
+system should improve upon.
+Summary:
+The combination of these techniques ensured that both technical and operational aspects of the
+system were well understood, leading to a more realistic and effective requirement specification.
+2. OVERALL DESCRIPTION
+2.1 Product Perspective
+The Comprehensive Car Insurance Agent--Customer Management and Portal System is a new,
+standalone web-based platform designed to enhance the operations of Tsehay Insurance S.C. It aims
+to overcome the limitations of the company's recently adopted Core Insurance System, which suffers
+from limited reporting capabilities, low flexibility in error correction, and network performance issues.
+The proposed system will act as an extension and improvement rather than a replacement ---
+providing advanced features for policy management, claims tracking, reporting, and communication
+between agents, customers, and administrators. It will serve as a centralized hub that interconnects
+these stakeholders through secure, user-friendly web interfaces.
+The system architecture will be based on a client--server model:
+-The frontend (built using React or Angular) will handle user interaction.
+-The backend (implemented in Java Spring Boot or Node.js) will manage logic and data processing.
+-A relational database (MySQL or PostgreSQL) will store policy, claim, and user information.
+The system will be hosted on a cloud server with SSL encryption for secure access.
+Figure 2 — System Architecture Overview (Frontend, Backend, DB, Core Insurance System).
+5
+2.2 Product Functions
+The major functions of the system are summarized as follows:
+User Authentication and Role Management:
+Secure login for customers, agents, and administrators.
+-Role-based access control to ensure authorized operations.
+Customer Portal:
+-Registration of new customers and profile management.
+-Online policy purchase, renewal, and cancellation.
+-Claim submission, tracking, and status notification.
+Agent Portal:
+-Customer and policy management tools for sales agents.
+-Policy sales tracking and commission monitoring.
+-Automatic reminders for renewals and unpaid premiums.
+Admin Dashboard:
+-Oversight of customer, agent, and policy records.
+-Report generation on policy sales, renewals, and claims.
+-Error correction, record updates, and system maintenance.
+Reporting and Analytics:
+-Generation of real-time, detailed reports for decision-making.
+-Visualization of sales, claims, and agent performance metrics.
+Notification and Communication System:
+-Email and SMS alerts for policy renewals, payments, and claims.
+-In-system notifications for agents and administrators.
+Payment Integration:
+-Support for multiple payment options: bank transfer, mobile money, and digital payments.
+-Automated receipts for premiums and claim settlements.
+2.3 User Characteristics
+6
+The system will be used by three main user groups:
+Customers (Policyholders):
+-Typically have basic computer and internet literacy.
+-Use the portal to purchase and renew policies, manage their profiles, and track claims.
+-Access the system via desktop or mobile browsers.
+Agents:
+-Have moderate computer skills and experience in insurance operations.
+-Use the system for customer management, sales tracking, and renewal reminders.
+-Act as intermediaries between customers and Tsehay Insurance.
+Administrators (Tsehay Staff):
+-Technically proficient with good understanding of insurance processes.
+-Manage records, generate reports, oversee transactions, and maintain data integrity.
+-Handle advanced features like correcting errors and monitoring system usage.
+# A short tutorial video demonstrating how to use the system will be uploaded to the website.
+2.4 General Constraints
+Time Constraint:
+-The system must be designed, developed, and deployed within a 4-month (16-week) academic
+project timeline.
+Technical Constraints:
+-The system must operate on standard computers with at least 4 GB RAM.
+-Must be compatible with modern browsers (Chrome, Edge, Firefox).
+-Should support stable operation even under occasional network interruptions.
+Economic Constraint:
+-Total development cost limited to ETB 60,000 and annual operational cost to ETB 50,000.
+-Use of open-source technologies (React, Node.js/Spring Boot, MySQL/PostgreSQL) to minimize
+expenses.
+Operational Constraints:
+-Internet connectivity is required for users to access the system.
+7
+-The system will initially support web access only (no mobile app in the current version).
+-Real-time integration with external financial institutions is excluded from this phase.
+Security Constraints:
+-Role-based permissions will restrict unauthorized access to sensitive data.
+- All user credentials shall be transmitted securely using SSL/TLS encryption, and passwords shall be
+stored in the database using secure hashing algorithms.
+-Regular data backup and secure authentication protocols must be enforced.
+3. EXTERNAL INTERFACE
+REQUIREMENTS
+3.1 User Interfaces
+The system will primarily utilize a web-based platform accessible to customers, agents, and
+administrators2. The user interface (UI) must be optimized for the diverse characteristics of the user
+base, ensuring ease of navigation for all user types.
+GUI (Graphical User Interface): The system shall implement a graphical user interface for all
+interactions.
+User-Friendliness: The UI shall feature easy and intuitive navigation for both customers (policyholders)
+and agents.
+Role-Based Access: The interface shall implement role-based access control to ensure that customers,
+agents, and administrators only have access to the functionality relevant to their defined roles.
+Customer Portal: Shall provide customers with the ability to manage their profiles, register for
+insurance, renew policies, and submit claims.
+Agent Portal: Shall provide agents with tools for customer management, car insurance sales tracking,
+renewal reminders, and commission monitoring.
+Administrator Dashboard: Shall include tools for managing customer records, tracking active policies,
+and generating reports.
+3.2 Hardware Interfaces
+The application is a web-based business system and will primarily interact with standard computing
+hardware via web browsers. It will not directly control any specialized external hardware devices.
+None: The system shall not have any direct or specialized hardware interface requirements.
+Standard Devices: The system shall be accessible via standard computing devices (desktop computers,
+laptops, tablets, and smartphones) with a modern web browser and internet connectivity.
+8
+3.3 Software Interfaces
+The system is designed to fill gaps in the existing operations at Tsehay Insurance S.C. and, therefore,
+must interact with existing or mandatory customer-specified software.
+Existing Core Insurance System: The new system shall integrate seamlessly with Tsehay Insurance
+S.C.'s recently introduced Core Insurance System. This is necessary for shared data access and to
+leverage existing policy information, though the specific communication protocol (e.g., API, database
+link) must be defined during the design phase.
+Purpose: The interfacing is required to manage customer records, policy details, and claims
+processing for car insurance.
+Database Management System (DBMS): The system shall use a relational database for data storage.
+Name Options (Design Choice): MySQL or PostgreSQL.
+Operating System/Platform: The deployment environment shall be a low-cost cloud hosting or a
+dedicated server. The choice of operating system (e.g., Linux, Windows Server) will be a design
+decision.
+3.4 Communications Interfaces
+Communication interfaces are crucial for the system's core function of agent-customer interaction,
+notification delivery, and payment integration.
+Email Communication: The system shall send policy renewal and claim status notifications via email.
+SMS Gateway (Short Message Service): The system shall integrate with an SMS service provider to
+send policy renewal and claim status notifications.
+Payment Gateways: The system shall support multiple secure and reliable payment options for
+premium collection and claim settlement.
+Supported Methods: Bank transfers, mobile money, and digital transactions.
+Claim Settlement Methods: Cash, bank transfer, and checks.
+Web Protocols: The system shall use standard web communication protocols (e.g., HTTPS) for all
+transactions to ensure secure data transfer262626.
+Security: SSL encryption shall be implemented for all communications27.
+Figure 3 — Data Flow Diagram (Level 0): External Entities, Portal, Backend, Datastores, Payment
+Gateway.
+9
+4. SYSTEM FEATURES
+4.1 Functional Requirement or Feature #1 –
+Customer Portal
+This part of the system focuses on customers who want to manage their car insurance online. The
+portal will make it easier for customers to buy, renew, or cancel their insurance policies without
+visiting the office. It also helps them to follow up on their claims and get updates on time.
+Main Functional Requirements:
+Customers can create an account and log in securely.
+They can view all their active and expired insurance policies.
+The portal allows them to buy new policies or renew existing ones.
+Customers can submit claims directly through the system and check their claim status anytime.
+The system sends notifications by email or SMS about policy renewals, payments, or claim progress.
+4.2 Functional Requirement or Feature #2 –
+Agent Portal
+The agent portal is designed for sales agents who help customers with insurance services. It gives
+them tools to manage customer information, monitor policy sales, and keep track of renewals and
+commissions.
+Main Functional Requirements:
+Agents can log in with a secure username and password.
+They can view and update customer profiles and policy details.
+The portal allows agents to check unpaid premiums and follow up with customers.
+It automatically reminds agents about upcoming renewals.
+Agents can also see reports on their sales and commissions for performance tracking.
+5. USE CASES
+5.1 Use Case #1: Policy Registration
+[Use Case Name]: Policy Registration and Issuance
+10
+[Actors]:
+Customer: The individual interested in acquiring or renewing an insurance policy.
+Agent: The insurance professional who provides assistance to the customer.
+System (Tsehay Insurance Portal): The anticipated digital system that logs, checks, and keeps all
+policy-related information in the vault.
+[Description]:
+This use case explains the flow of policy registrations for new and existing customers as managed
+through the proposed Tsehay Insurance Agent--Customer Management System. The system intends
+to streamline the policy registration by reducing the workload of manual data entry and allowing for
+efficient customer and agent oversight of policy management and monitoring.
+[Preconditions]:
+The customer (or agent) has logged in to the system with authenticated credentials.
+The customer's personal details (name, contact information, ID number, etc.) are either pre-existing
+in the database or entered during the registration process.
+The policy catalog and database connection of the system are active.
+[Main Flow:]
+To register a new policy, the user goes to the Policy Management module and clicks on "Register New
+Policy."
+Then the system shows different kinds of insurance: Motor, Life, Health, and Property.
+The customer, or agent acting on the customer's behalf, chooses the insurance type.
+The system then asks for important policy information which includes the name of the policy holder,
+the item to be insured, the duration of the policy, and the premium.
+The system checks for duplicates, missing information, or errors in the data format.
+The customer looks at the summary of the policy and finalizes the registration.
+The system then creates a unique policy ID and retains the information in the central database.
+The customer will see this in a confirmation message and digital receipt, which will then be emailed to
+the customer if required.
+The new policy is reflected in the Agent Dashboard and the Customer Profile for the system.
+[Alternative Flow:]
+If the customer cancels the process midway, the system discards unsaved entries.
+If there is an issue with data validation, the system provides an error message.
+If the database connection is lost, the system saves the entered data.
+[Postconditions:]
+11
+The policy record is successfully stored in the Tsehay Insurance database.
+The policy certificate can be downloaded digitally.
+The agent and customer can view the policy details and track payments or renewals through their
+dashboards.
+[Benefits:]
+There is reduced manual paperwork and errors in policy handling.
+Enables agents to manage multiple policies efficiently under a centralized platform.
+Customer onboarding is faster and the data is consistent.
+Figure 4 — Use Case Diagram: Policy Registration (Customer & Agent interactions).
+5.2 Use Case #2: Claim Submission and
+Processing
+Use Case Name: Filing a Claim and Getting It Reviewed
+[Actors:]
+Customer: The policyholder submitting a claim.
+Claims Officer: The staff member responsible for reviewing and approving claims.
+System: The Tsehay Insurance digital platform managing claim workflow.
+[Description:]
+A customer submits an insurance claim for an incident after it happens. The system assists customers
+in an intuitive manner, providing the claim form, incorporate claim evidence, and follow the claim.
+The claims officer has the administrative claims panel to control the approval and review processes
+and make a decision regarding claims.
+[Preconditions:]
+A customer has an active insurance policy in the system.
+The user is authenticated and has the rights to submit claims.
+The system is able to retrieve the customer's policy and payment history.
+12
+[Main Flow:]
+The customer logs into the system and selects the option "Submit a Claim" on their dashboard.
+The system provides a dynamic claim form depending on the type of policy the customer has (Motor,
+Life, or Medical).
+The customer enters claim details, including:
+Policy number
+Type of incident or loss
+Date and time of occurrence
+Claim amount
+Incident description
+The customer uploads collateral documents, like pictures, police records, or medical receipts.
+The system checks the inputs (required fields, document size and format).
+The customer submits the claim for review.
+The system creates a unique claim ID and file on the claim.
+This claim is assigned to an available Claims Officer, and a notification is sent to the Claims Officer
+dashboard for review.
+The Claims Officer verifies the submitted information and documents, then updates claim status to
+Approved, Rejected, or Pending Investigation.
+The customer is notified of the status through the system dashboard and also through email or SMS.
+[Alternative Flow:]
+The system asks for corrections before submission if any of the required fields are empty.
+If the uploaded files are corrupt or too large, the system asks the user to upload the files again.
+If further verification is required on the claim, the officer can select 'Pending' status and ask the client
+for more documents.
+[Postconditions]:
+The claim record is stored in the Tsehay Insurance database.
+The claim status and processing history are visible to the customer and the officer.
+All completed transactions are stored for auditing and future use.
+[Benefits]:
+Decreases customer dissatisfaction by shortening the time taken to process claims.
+13
+Maintains a reputation for business transparency with policyholders.
+Delivers a documented, well-organized claim history for future reference on each case.
+Figure 5 — Use Case Diagram: Claim
+Submission & Processing (Customer and Claims Officer). Figure 6 — Activity Diagram: Claim
+Processing Workflow (Submission →
+Validation → Assignment → Decision →
+Payment → Notification).
+6. OTHER NONFUNCTIONAL
+REQUIREMENTS
+6.1 Performance
+The system shall deliver efficient performance and respond quickly to user interactions. It should
+handle multiple requests concurrently without delay and ensure smooth operation for both
+customers and agents using the portal.
+[The system shall handle at least 1000 concurrent sessions efficiently.]
+6.2 Reliability
+The system shall operate consistently with minimal errors or failures. It must maintain dependable
+service over time and be capable of recovering from unexpected issues without data loss or
+significant disruption to users.
+[Uptime shall exceed 99% under stable network conditions.]
+6.3 Availability
+The system shall be available for use whenever required by authorized users. It should minimize
+downtime, provide continuous access to services, and ensure that maintenance or technical issues do
+not significantly interrupt operations.
+[The system should remain accessible even during peak hours.]
+14
+6.4 Security
+The system shall protect all data and resources from unauthorized access and potential threats. It
+must apply proper authentication, data encryption, and role-based access control to ensure
+confidentiality, integrity, and accountability of all information within the system.
+[All data transmissions shall be encrypted using HTTPS with SSL certificates.]
+6.5 Maintainability
+The system shall be designed for easy maintenance and future enhancement. It should be modular,
+well-documented, and structured in a way that allows quick identification and correction of issues
+without affecting other components or overall functionality.
+6.6 Portability
+The system shall be adaptable to various operating environments and hardware platforms. It should
+allow easy deployment, migration, or integration into different systems with minimal configuration
+and modification requirements.
+7. OTHER REQUIREMENTS
+7.1 Design Constraints
+The creation of the Comprehensive Car Insurance Agent-Customer Management and Portal System is
+governed by various design limitations that impact its structure, technology selection, and execution
+strategy. These limitations make sure that the system alligns with Tsehay Insurance's operational
+context, security needs, and resource constraints.
+Technology Constraint: The system should be built using open-source tools like Node.js (or Java Spring
+Boot) for the backend, React.js for the frontend, and MySQL or PostgreSQL for the database.
+Proprietary software options are omitted to reduce expenses and improve maintainability.
+Hardware and Network Constraint: The system's effectiveness will rely on consistent network
+connection. Tsehay Insurance has encountered network disruptions before, thus the system needs to
+incorporate features for retrying unsuccessful requests and minimizing data loss.
+Security Constraint: The system is required to stick to company data protection policies, guaranteeing
+that all transactions utilize SSL encryption. User roles need to be verified and given permission to
+avoid unauthorized access.
+Scalability Constraint: The architecture must accommodate future growth as the customer and agent
+count rises. This demands effective database normalization and a modular coding framework.
+15
+Integration Constraint: The new system needs to be connected with the current Core Insurance
+System wherever necessary. APIs must be structured to facilitate data synchronization between the
+two systems.
+Budgetary and Time Constraint: The system needs to be created within the designated 4-month
+project timeframe utilizing student resources and a low-cost setup. Paid third-party tools should be
+considered only when there is no available open-source option.
+7.2 Logical Database Requirements
+The database of the system underpins its operations, preserving essential information concerning
+customers, agents, policies, claims, and payments. The design of the logical database must guarantee
+data integrity, precision, security, and the ability to scale.
+Database Entities and Relationships:
+• Customer Table -- contains personal information, contact details, and account login information.
+• Agent Table -- contains agent details, assigned clients, commission information, and login
+credentials.
+• Policy Table -- stores policy information including category, length, premium cost, start and finish
+dates, and renewal condition.
+• Claim Table -- logs claim submissions, their processing status, and associated documents.
+• Payment Table -- monitors premium payments and claim disbursements via different methods (cash,
+bank transfer, or check).
+Data Constraints:
+• Key relationships, both primary and foreign, must be accurately established to eliminate
+redundancy.
+• Integrity of references must be upheld among customers, policies, and claims.
+• Rules for validating data must guarantee that only reliable and confirmed information is inputted.
+Data Backup and Recovery:
+The database should facilitate automatic daily backups and have a recovery system ready for
+instances of system failures. All sensitive information must be encrypted both while stored and during
+transfer.
+Scalability Consideration:
+Tsehay Insurance, serving more than 60,000 clients and over 250 agents, needs a system capable of
+efficiently managing extensive datasets. Indexes and query tuning should be utilized to guarantee
+strong performance, even during intense load.
+Figure 7 — Logical ER Diagram (Customer, Agent, Policy, Claim, Payment).
+16
+7.3 Other Requirements
+In addition to the functional and technical requirements, various extra needs are essential to
+guarantee the system's usability, compliance, and sustainability:
+• Training Requirements: Training workshops and user guides need to be developed for Tsehay
+Insurance staff, agents, and administrators. This makes sure that all stakeholders can utilize the new
+system without any interruptions.
+• Legal and Ethical Requirements: The system needs to adhere to Ethiopian data protection laws and
+internal regulations. Consent from the user must be secured prior to handling personal data.
+• Documentation Requirements: Detailed documentation must be created, encompassing API
+documentation, database schema information, and system configuration instructions.
+• Maintenance and Support: Ongoing updates, security fixes, and bug corrections should be planned
+after deployment to ensure reliability.
+7.4 Change Management Process
+The change management procedure summarizes how any alterations to the system requirements,
+design, or implementation will be managed. Modifications might occur as a result of user input,
+advancements in technology, or changes in company policy.
+Initiation: Any stakeholder (team member, advisor, or company representative) can suggest a
+modification by submitting an official request.
+Evaluation: The project team assesses the request for its technical viability, financial effects, and
+timeline influence.
+Approval: Changes that receive approval are recorded, given a version number, and incorporated into
+the system during the next iteration.
+Implementation: Developers carry out the sanctioned modification, subsequently conducting
+regression tests to confirm that current functionality remains unaffected.
+Documentation Update: All relevant documentation (requirement list, SRS, design document) needs
+to be revised as there is an approved change.
+8. REFERENCES
+Tsehay Insurance S.C. Official Website. (2025). About Tsehay Insurance. Retrieved from
+https://tsehayinsurance.com
+Sommerville, I. (2015). Software Engineering (10th Edition). Pearson Education.
+IEEE. (1998). IEEE Std 830-1998 -- IEEE Recommended Practice for Software Requirements
+Specifications.
+17
+9. APPENDICES
+9.1 Appendix 1 – Key Company Information
+Summary of critical points collected during requirement gathering at Tsehay Insurance S.C.
+Company Profile
+Established: March 2012
+Employees: 384 total, including 250+ sales agents
+Customers: 60,000+ policyholders
+Services Offered
+General, Life, and Medical Insurance
+Existing System Overview
+Core Insurance System recently implemented (3 months)
+Limitations: poor reporting, difficulty correcting data entry errors, limited flexibility
+Operational Highlights
+Payments accepted: cash, bank transfer, checks
+Communication methods: phone calls, WhatsApp, in-person visits
+Main challenges: network instability, reporting inefficiencies, error handling
+This appendix provides a quick reference for stakeholders and the development team, highlighting
+aspects that directly influence system design and functional requirements.
+9.2 Appendix 2 – Additional Notes and
+Considerations
+Supporting material to guide further requirement clarification and design decisions.
+Suggested Topics for Follow-Up Discussions:
+Reporting & Analytics
+Frequency and types of reports required (daily, weekly, monthly, or custom)
+Offline & Network Requirements
+Need for offline data entry or operation during network outages
+Data Retention & Migration
+Historical data retention policies for claims and policies
+18
+Plans and strategies for migrating data from the Core Insurance System
+System Expansion
+Future insurance types or services to be added
+Security & Authentication
+Authentication methods for agents and customers (passwords, two-factor, etc.)

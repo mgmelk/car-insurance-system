@@ -1,0 +1,188 @@
+config:
+  target: 'http://localhost:5000'
+  phases:
+    # Warm-up phase
+    - duration: 60
+      arrivalRate: 1
+      name: "Warm-up"
+    # Ramp-up phase
+    - duration: 120
+      arrivalRate: 1
+      rampTo: 10
+      name: "Ramp-up to 10 users/sec"
+    # Sustained load phase
+    - duration: 300
+      arrivalRate: 10
+      name: "Sustained load"
+    # Spike test phase
+    - duration: 60
+      arrivalRate: 50
+      name: "Spike test"
+    # Cool-down phase
+    - duration: 60
+      arrivalRate: 1
+      name: "Cool-down"
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+  processor: './tests/performance/processor.js'
+
+scenarios:
+  # Authentication flow
+  - name: 'User Authentication'
+    weight: 20
+    flow:
+      - post:
+          url: '/api/auth/login'
+          json:
+            email: 'customer@example.com'
+            password: 'CustomerPass123!'
+          capture:
+            json: '$.token'
+            as: 'auth_token'
+      - get:
+          url: '/api/auth/profile'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+
+  # Policy management
+  - name: 'Policy Operations'
+    weight: 30
+    flow:
+      - post:
+          url: '/api/auth/login'
+          json:
+            email: 'customer@example.com'
+            password: 'CustomerPass123!'
+          capture:
+            json: '$.token'
+            as: 'auth_token'
+      - get:
+          url: '/api/policies'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+      - get:
+          url: '/api/policies/my-policies'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+      - post:
+          url: '/api/policies/quote'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+          json:
+            lineOfBusiness: 'motor'
+            vehicleValue: 1500000
+            sumInsured: 1500000
+            duration: 12
+
+  # Claims management
+  - name: 'Claims Operations'
+    weight: 25
+    flow:
+      - post:
+          url: '/api/auth/login'
+          json:
+            customer@example.com
+            password: 'CustomerPass123!'
+          capture:
+            json: '$.token'
+            as: 'auth_token'
+      - get:
+          url: '/api/claims'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+      - post:
+          url: '/api/claims'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+          json:
+            claimType: 'motor_accident'
+            incidentDate: '2024-01-15'
+            incidentDescription: 'Test incident for load testing'
+            estimatedLoss: 50000
+
+  # Payments
+  - name: 'Payment Operations'
+    weight: 15
+    flow:
+      - post:
+          url: '/api/auth/login'
+          json:
+            email: 'customer@example.com'
+            password: 'CustomerPass123!'
+          capture:
+            json: '$.token'
+            as: 'auth_token'
+      - get:
+          url: '/api/payments'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+
+  # Admin operations
+  - name: 'Admin Dashboard'
+    weight: 10
+    flow:
+      - post:
+          url: '/api/auth/login'
+          json:
+            email: 'admin@example.com'
+            password: 'AdminPass123!'
+          capture:
+            json: '$.token'
+            as: 'auth_token'
+      - get:
+          url: '/api/admin/dashboard'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+      - get:
+          url: '/api/admin/users'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+      - get:
+          url: '/api/admin/policies'
+          headers:
+            Authorization: 'Bearer {{ auth_token }}'
+
+# Monitoring and reporting
+reporting:
+  - module: 'artillery-plugin-metrics-by-endpoint'
+    config:
+      metrics:
+        - name: 'HTTP Response Time'
+          metric: 'http.response_time'
+        - name: 'HTTP Status Code'
+          metric: 'http.code'
+  - module: 'artillery-plugin-response-times'
+    config:
+      outputFormat: 'json'
+  - module: 'artillery-plugin-publish-metrics'
+    config:
+      target: 'console'
+
+# Environment variables
+variables:
+  base_url: 'http://localhost:5000'
+  api_version: 'v1'
+
+# Plugins
+plugins:
+  - 'artillery-plugin-response-times'
+  - 'artillery-plugin-metrics-by-endpoint'
+  - 'artillery-plugin-publish-metrics'
+
+# Custom metrics
+metrics:
+  - name: 'Custom Response Time'
+    capture: '$.response_time'
+    aggregation: 'avg'
+
+# Before/After hooks
+before:
+  - name: 'Setup test data'
+    action: 'exec'
+    command: 'node tests/performance/setup-test-data.js'
+
+after:
+  - name: 'Cleanup test data'
+    action: 'exec'
+    command: 'node tests/performance/cleanup-test-data.js'

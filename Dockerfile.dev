@@ -1,0 +1,57 @@
+# Development Dockerfile for Tsehay Insurance Application
+
+FROM node:18-alpine
+
+# Install development dependencies
+RUN apk add --no-cache \
+    dumb-init \
+    curl \
+    git \
+    python3 \
+    make \
+    g++ \
+    sqlite-dev \
+    && rm -rf /var/cache/apk/*
+
+# Create app user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including dev dependencies)
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Create necessary directories
+RUN mkdir -p \
+    /app/uploads/temp \
+    /app/uploads/documents \
+    /app/uploads/images \
+    /app/uploads/policies \
+    /app/uploads/claims \
+    /app/logs \
+    && chown -R nextjs:nodejs /app
+
+# Switch to non-root user
+USER nextjs
+
+# Expose ports
+EXPOSE 5000 9229
+
+# Set environment variables
+ENV NODE_ENV=development
+ENV PORT=5000
+ENV DEBUG_MODE=true
+
+# Use dumb-init to handle signals properly
+ENTRYPOINT ["dumb-init", "--"]
+
+# Default command for development
+CMD ["npm", "run", "dev"]
